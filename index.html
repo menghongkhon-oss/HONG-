@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>KI STORE | Modern Shoe Store</title>
+    <!-- Favicon / tab logo -->
+    <link rel="icon" type="image/jpeg" href="logo3.png">
+    <link rel="shortcut icon" type="image/jpeg" href="logo3.png">
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+    <div class="nav-container">
+        <div class="header-container">
+        <img src="logo.jpg" alt="Logo" class="logo-img">
+        <div class="logo">KI  shoes<span>.</span></div>
+    </div>
+          <!-- <div class="nav-actions">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search">
+            </div> -->
+        
+        <div class="menu-toggle" id="mobileMenu"><i class="fas fa-bars"></i></div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#promotions">Promotions</a></li>
+            <li><a href="#reviewsSection">Reviews</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="chat-user.html" style="color:#22c55e; font-weight:600;"><i class="fas fa-comment-dots" style="font-size:.75em;"></i> Chat Support</a></li>
+            <li><a href="Admin.html" style="color:#4f6ef7; font-weight:600;"><i class="fas fa-lock" style="font-size:.75em;"></i> Admin</a></li>
+         </ul>   
+        
+         
+       <div class="nav-actions">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search">
+                 <div class="cart-icon" id="cartIcon">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+            </div>
+          
+        </div>
+    </div>
+</nav>
+
+<!-- Cart Sidebar -->
+<div id="cartSidebar" class="cart-sidebar">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #eee;">
+        <h3 style="font-size:1.1rem; font-weight:700;">🛍️ Your Cart</h3>
+        <button id="closeCart" style="background: none; border: none; font-size: 1.5rem; cursor:pointer; color:#666;">&times;</button>
+    </div>
+    <div id="cartItemsList" style="flex:1; margin: 1rem 0; overflow-y:auto; max-height:55vh;"></div>
+    <div style="border-top:1px solid #eee; padding-top:12px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:#888; margin-bottom:4px;">
+            <span>Subtotal</span><span>$<span id="cartSubtotal">0.00</span></span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.05rem;">
+            <span>Total</span><span>$<span id="cartTotal">0.00</span></span>
+        </div>
+    </div>
+    <button class="btn-primary" style="width:100%; margin-top:0.5rem;" id="checkoutBtn">Checkout →</button>
+</div>
+
+<!-- QR Payment Modal -->
+<style>
+#qrPayModal {
+    display: none; position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+}
+#qrPayModal.open { display: flex; }
+.qr-pay-box {
+    background: #fff; border-radius: 20px; padding: 0;
+    width: 380px; max-width: 95vw; overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.45);
+    animation: qrSlideUp .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes qrSlideUp {
+    from { opacity:0; transform: translateY(40px) scale(0.95); }
+    to   { opacity:1; transform: translateY(0)   scale(1); }
+}
+.qr-pay-header {
+    background: linear-gradient(135deg, #111 0%, #1e1e2e 100%);
+    padding: 20px 24px 16px; color: #fff; text-align: center; position: relative;
+}
+.qr-pay-header .close-qr {
+    position: absolute; top: 14px; right: 18px;
+    background: rgba(255,255,255,.12); border: none; color: #fff;
+    width: 30px; height: 30px; border-radius: 50%; font-size: 1.1rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+}
+.qr-pay-header .close-qr:hover { background: rgba(255,255,255,.25); }
+.qr-pay-header h3 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; letter-spacing: .5px; }
+.qr-pay-header p  { font-size: 0.78rem; opacity: .65; }
+.qr-pay-total {
+    background: #f0f4ff; border: 1px solid #d4e0ff;
+    border-radius: 10px; margin: 0 24px; padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 18px;
+}
+.qr-pay-total .label { font-size: 0.78rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+.qr-pay-total .amount { font-size: 1.4rem; font-weight: 800; color: #1a1a2e; font-family: monospace; }
+.qr-img-wrap {
+    padding: 20px 40px 10px; text-align: center;
+}
+.qr-img-wrap img {
+    width: 100%; max-width: 220px; border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.15);
+    border: 3px solid #f0f0f0;
+}
+.qr-scan-hint {
+    text-align: center; font-size: 0.78rem; color: #888;
+    padding: 0 24px 4px; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.qr-scan-hint::before, .qr-scan-hint::after {
+    content: ''; flex: 1; height: 1px; background: #eee;
+}
+.qr-items-list {
+    margin: 0 24px 16px; background: #fafafa; border-radius: 10px;
+    border: 1px solid #eee; overflow: hidden; max-height: 120px; overflow-y: auto;
+}
+.qr-item-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; border-bottom: 1px solid #f0f0f0; font-size: 0.82rem;
+}
+.qr-item-row:last-child { border-bottom: none; }
+.qr-item-row .item-name { color: #333; }
+.qr-item-row .item-price { font-weight: 600; color: #1a1a2e; font-family: monospace; }
+.qr-pay-actions { padding: 0 24px 24px; display: flex; gap: 10px; }
+.btn-paid {
+    flex: 2; background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #fff; border: none; padding: 13px; border-radius: 12px;
+    font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity .2s; box-shadow: 0 4px 16px rgba(22,163,74,.3);
+}
+.btn-paid:hover { opacity: .88; }
+.btn-cancel-pay {
+    flex: 1; background: none; border: 1.5px solid #ddd; color: #666;
+    padding: 13px; border-radius: 12px; font-size: 0.88rem; cursor: pointer;
+    transition: all .2s;
+}
+.btn-cancel-pay:hover { border-color: #999; color: #333; }
+.qr-success-overlay {
+    display: none; position: absolute; inset: 0; background: rgba(255,255,255,.96);
+    align-items: center; justify-content: center; flex-direction: column;
+    gap: 12px; border-radius: 20px; text-align: center;
+    animation: fadeIn .25s;
+}
+.qr-success-overlay.show { display: flex; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+.qr-success-icon { font-size: 3.5rem; animation: bounceIn .4s .1s both; }
+@keyframes bounceIn {
+    0%   { transform: scale(0); opacity: 0; }
+    70%  { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+}
+.qr-pay-box { position: relative; }
+</style>
+
+<div id="qrPayModal">
+  <div class="qr-pay-box">
+    <!-- Success overlay -->
+    <div class="qr-success-overlay" id="qrSuccess">
+      <div class="qr-success-icon">✅</div>
+      <h3 style="font-size:1.2rem; font-weight:800; color:#111;">Payment Confirmed!</h3>
+      <p style="color:#666; font-size:.85rem;">Thank you for shopping with KI Store.</p>
+      <p style="font-family:monospace; font-size:.78rem; color:#aaa;" id="qrOrderId"></p>
+    </div>
+    <!-- Header -->
+    <div class="qr-pay-header">
+      <button class="close-qr" id="closeQrBtn">&times;</button>
+      <h3>📱 Scan to Pay</h3>
+      <p>Use your banking app to scan the QR code below</p>
+      <!-- Total inside header area -->
+      <div class="qr-pay-total">
+        <span class="label">Order Total</span>
+        <span class="amount" id="qrTotalAmount">$0.00</span>
+      </div>
+    </div>
+    <!-- QR Code -->
+    <div class="qr-img-wrap">
+      <div id="qrCodeContainer" style="display:flex; align-items:center; justify-content:center; width:100%; min-height:220px; padding:10px 0;">
+        <img src="wq2.png" alt="QR Code" style="width:100%; max-width:220px; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,.15); border:3px solid #f0f0f0;">
+      </div>
+    </div>
+    </div>
+    <div class="qr-scan-hint">scan with your banking app</div>
+    <p style="text-align:center; margin: 4px 0 8px; color: #1591DC; font-size:0.85rem;"><i class="fas fa-phone"></i> 0965390269</p>
+    <!-- Items summary -->
+    <div class="qr-items-list" id="qrItemsList"></div>
+    <!-- Actions -->
+    <div class="qr-pay-actions">
+      <button class="btn-cancel-pay" id="cancelQrBtn">Cancel</button>
+      <button class="btn-paid" id="confirmPaidBtn">
+        <i class="fas fa-check-circle"></i> I've Paid
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for writing review -->
+<div id="reviewModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" id="closeModalBtn">&times;</span>
+        <h3>✍️ Review this shoe</h3>
+        <input type="text" id="reviewerName" placeholder="Your name" value="Guest">
+        <div><label>Rating:</label></div>
+        <div class="star-rating" id="modalStarRating">
+            <i class="far fa-star" data-value="1"></i>
+            <i class="far fa-star" data-value="2"></i>
+            <i class="far fa-star" data-value="3"></i>
+            <i class="far fa-star" data-value="4"></i>
+            <i class="far fa-star" data-value="5"></i>
+        </div>
+        <textarea id="reviewComment" rows="3" placeholder="Tell us about comfort, style, fit..."></textarea>
+        <button id="submitReviewBtn" class="btn-primary" style="width:100%;">Submit Review</button>
+    </div>
+</div>
+
+<main>
+    <section id="home">
+        <div class="hero">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge" style="background:rgba(37,99,235,0.1); display:inline-block; padding:4px 12px; border-radius:20px; margin-bottom:1rem;"><i class="fas fa-running"></i> New Collection 2026</div>
+                    <h1>STEP INTO <br>CONFIDENCE</h1>
+                    <p>Stylish. Comfortable Made for Every Step!</p>
+                    <button class="btn-primary" id="shopNowBtn">Shop Now →</button>
+                </div>
+                <div class="hero-image">
+                    <!-- <img src="https://placehold.co/600x500/EFF3F8/2C2C2C?text=STRIDE+Sneaker+Showcase" alt="hero shoe"> -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container" id="about">
+        <h2>Our Story</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 2rem; margin-bottom: 2rem;">
+            <div style="flex:1;"><img src="s2.png" style="width: 500px;; border-radius: 28px;" alt="about"></div>
+            <div style="flex:1; font-size: 1.3em;"><p>In 2018, Hov Kenji Sin started his own shoe company. He named it KI Shoes. He chose the name "KI" because it means "energy" and "life."
+At first, things were very hard. The company was small, and not many people knew about KI Shoes. But Hov Kenji never gave up. He worked day and night.
+By 2022, everything changed. The company reached a great standing in the shoe world. Runners discovered that KI shoes were the most comfortable shoes ever made. Suddenly, famous athletes started wearing them. KI Shoes became famous for being strong, comfortable, and beautiful.
+Today in 2026, the KI Shoes office is a very exciting place. The team is always working hard to make things better!</p></div>
+        </div>
+    </div>
+
+    <!-- Products Section -->
+    <div class="container section" id="products">
+        <h2>Trending Now</h2>
+        <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- Promotions -->
+    <div class="container" id="promotions">
+        <h2>Offers & New Drops</h2>
+        <div class="promo-grid" id="promoGrid"></div>
+    </div>
+
+    <!-- Customer Reviews Section (global, shows all reviews) -->
+    <div class="container" id="reviewsSection">
+        <h2>👟 Customer Reviews</h2>
+        <div id="globalReviewsContainer" class="review-grid"></div>
+        <p style="text-align:center; margin-top:1rem;"><small>Click "Write a Review" on any shoe card to share your thoughts.</small></p>
+    </div>
+
+    <!-- Contact -->
+    <div class="container" id="contact">
+        <div class="contact-section" style="color: rgb(74, 79, 87);">
+            <h2>Contact Us</h2>
+            <div class="contact-flex">
+                <div><p><i class="fas fa-phone-alt"></i> 0965390269</p><p><i class="fas fa-envelope"></i> kistore@gmail.com</p><p><i class="fas fa-map-marker-alt"></i> Phnom Penh, Cambodia</p><div class="social-links"><a href="#"><i class="fab fa-instagram"></i></a><a href="https://t.me/+xnHQSijx9AAzMTg1"><i class="fab fa-telegram"></i></a><a href="https://www.facebook.com/share/1BaU8tW8SE/"><i class="fab fa-facebook-f"></i></a></div></div>
+                <div><p><strong>Store Hours:</strong><br>Mon-Fri: 9am-8pm<br>Sat-Sun: 10am-6pm</p></div>
+                 <!-- TEAM -->
+    <div class="team">
+
+        <div class="member">
+            <img src="2.jpg">
+            <p>SIN LYHOY</p>
+        </div>
+
+        <div class="member">
+            <img src="1.jpg">
+            <p>SAN SREYNICH</p>
+        </div>
+
+        <div class="member">
+            <img src="3.jpg">
+            <p>MENGHONG</p>
+        </div>
+
+    </div>
+
+</div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer><div class="container"><p style="text-align:center;">© 2026 KI STORE — Modern Footwear. All rights reserved.</p></div></footer>
+
+<script>
+    // Product Data — reads from localStorage (set by admin panel) or falls back to defaults
+    const DEFAULT_PRODUCTS = [
+        { id: 1, name: "Air Flux Runner", price: 129.99, desc: "Breathable mesh, responsive cushioning.", img: "a1.jpg" },
+        { id: 2, name: "Urban Retro 90s", price: 99.99, desc: "Vintage style with modern comfort.", img: "a2.jpg" },
+        { id: 3, name: "Stride Elite Pro", price: 159.99, desc: "Performance-driven, carbon fiber plate.", img: "a3.jpg" },
+        { id: 4, name: "Cloud Walker", price: 89.99, desc: "Ultra-light everyday sneaker.", img: "a4.jpg" },
+        { id: 5, name: "Trail Master GTX", price: 144.99, desc: "Gore-tex, rugged outsole.", img: "a5.png" },
+        { id: 6, name: "Monochrome Low", price: 79.99, desc: "Minimalist sleek design.", img: "a6.png" },
+        { id: 7, name: "Air Flux Runner", price: 129.99, desc: "Breathable mesh, responsive cushioning.", img: "a7.jpg" },
+        { id: 8, name: "Urban Retro 90s", price: 99.99, desc: "Vintage style with modern comfort.", img: "a8.jpg" },
+        { id: 9, name: "Stride Elite Pro", price: 159.99, desc: "Performance-driven, carbon fiber plate.", img: "a9.png" },
+        { id: 10, name: "Cloud Walker", price: 89.99, desc: "Ultra-light everyday sneaker.", img: "a10.jpg" },
+        { id: 11, name: "Trail Master GTX", price: 144.99, desc: "Gore-tex, rugged outsole.", img: "a11.png" },
+        { id: 12, name: "Monochrome Low", price: 79.99, desc: "Minimalist sleek design.", img: "a12.jpg" }
+    ];
+    // Load products from admin localStorage, fall back to defaults
+    const _storedProducts = localStorage.getItem('stride_products');
+    const productsData = _storedProducts ? JSON.parse(_storedProducts) : DEFAULT_PRODUCTS;
+
+    // Promotions — reads from admin localStorage or falls back to defaults
+    const DEFAULT_PROMOTIONS = [
+        { title: "🔥 Summer Flash Sale", desc: "Up to 30% off on select sneakers", valid: "Limited" },
+        { title: "New Arrival: Zenith X", desc: "Carbon-fiber runners just dropped", valid: "Shop now" },
+        { title: "Buy 1 Get 1 20% Off", desc: "Mix & match casual shoes", valid: "Code: STRIDE20" }
+    ];
+    const _storedPromos = localStorage.getItem('stride_promotions');
+    const promotions = _storedPromos ? JSON.parse(_storedPromos) : DEFAULT_PROMOTIONS;
+
+    // ---- REVIEWS STORAGE (per product) ----
+    let allReviews = []; // each: { productId, productName, userName, rating, comment, date }
+
+    // Load from localStorage if exists
+    function loadReviews() {
+        const stored = localStorage.getItem("stride_shoe_reviews");
+        if(stored) {
+            allReviews = JSON.parse(stored);
+        } else {
+            // seed some example reviews
+            allReviews = [
+                { productId: 1, productName: "Air Flux Runner", userName: "Michael", rating: 5, comment: "Super comfy and light! Perfect for jogging.", date: "2025-04-01" },
+                { productId: 2, productName: "Urban Retro 90s", userName: "Sarah", rating: 4, comment: "Retro vibe is amazing, true to size.", date: "2025-04-05" },
+                { productId: 3, productName: "Stride Elite Pro", userName: "James", rating: 5, comment: "Best running shoes I've ever owned.", date: "2025-04-10" }
+            ];
+        }
+        renderAllReviews();
+        updateProductCardRatings();
+    }
+
+    function saveReviews() {
+        localStorage.setItem("stride_shoe_reviews", JSON.stringify(allReviews));
+    }
+
+    function addReview(productId, productName, userName, rating, comment) {
+        const newReview = {
+            productId, productName, userName: userName || "Anonymous",
+            rating: parseInt(rating), comment: comment.trim(),
+            date: new Date().toISOString().slice(0,10)
+        };
+        allReviews.unshift(newReview);
+        saveReviews();
+        renderAllReviews();
+        updateProductCardRatings();
+        showToast("✅ Review submitted! Thank you.");
+    }
+
+    // compute average rating for a product
+    function getProductRating(productId) {
+        const productReviews = allReviews.filter(r => r.productId === productId);
+        if(productReviews.length === 0) return null;
+        const avg = productReviews.reduce((sum, r) => sum + r.rating, 0) / productReviews.length;
+        return { avg: avg.toFixed(1), count: productReviews.length };
+    }
+
+    // render global reviews section
+    function renderAllReviews() {
+        const container = document.getElementById("globalReviewsContainer");
+        if(!container) return;
+        if(allReviews.length === 0) {
+            container.innerHTML = "<p>No reviews yet. Be the first to review a shoe!</p>";
+            return;
+        }
+        container.innerHTML = allReviews.map(rev => `
+            <div class="review-card">
+                <div class="review-product-name">📌 ${rev.productName}</div>
+                <div class="stars">${'★'.repeat(rev.rating)}${'☆'.repeat(5-rev.rating)}</div>
+                <p class="review-text">"${rev.comment.substring(0, 100)}"</p>
+                <small>— ${rev.userName} • ${rev.date}</small>
+            </div>
+        `).join('');
+    }
+
+    // Update each product card to show star rating summary
+    function updateProductCardRatings() {
+        document.querySelectorAll('.product-card').forEach(card => {
+            const productIdAttr = card.getAttribute('data-pid');
+            if(productIdAttr) {
+                const pid = parseInt(productIdAttr);
+                const ratingInfo = getProductRating(pid);
+                const ratingSpan = card.querySelector('.review-stars-small');
+                if(ratingSpan) {
+                    if(ratingInfo) {
+                        ratingSpan.innerHTML = `<i class="fas fa-star" style="color:#FBBF24;"></i> ${ratingInfo.avg} (${ratingInfo.count} reviews)`;
+                    } else {
+                        ratingSpan.innerHTML = `⭐ No reviews yet`;
+                    }
+                }
+            }
+        });
+    }
+
+    // Products Rendering with review button
+    let currentProductForReview = null;
+    let selectedStar = 0;
+
+    function renderProducts() {
+        const grid = document.getElementById('productGrid');
+        const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || "";
+        const filtered = productsData.filter(p => p.name.toLowerCase().includes(searchTerm) || p.desc.toLowerCase().includes(searchTerm));
+        grid.innerHTML = filtered.map(prod => {
+            const ratingInfo = getProductRating(prod.id);
+            const ratingDisplay = ratingInfo ? `⭐ ${ratingInfo.avg} (${ratingInfo.count})` : "⭐ No reviews";
+            return `
+            <div class="product-card" data-pid="${prod.id}">
+                <div class="product-img" style="background-image: url('${prod.img}'); background-size: cover;"></div>
+                <div class="product-info">
+                    <div class="product-title">${prod.name}</div>
+                    <div class="product-price">$${prod.price.toFixed(2)}</div>
+                    <div class="product-desc">${prod.desc}</div>
+                    <div class="review-stars-small">${ratingDisplay}</div>
+                    <button class="buy-btn" data-id="${prod.id}" data-name="${prod.name}" data-price="${prod.price}">Buy Now <i class="fas fa-arrow-right"></i></button>
+                    <button class="review-btn" data-id="${prod.id}" data-name="${prod.name}">✍️ Write a Review</button>
+                </div>
+            </div>`;
+        }).join('');
+
+        // attach events
+        document.querySelectorAll('.buy-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                const name = btn.dataset.name;
+                const price = parseFloat(btn.dataset.price);
+                addToCart({ id, name, price });
+            });
+        });
+        document.querySelectorAll('.review-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const productId = parseInt(btn.dataset.id);
+                const productName = btn.dataset.name;
+                currentProductForReview = { id: productId, name: productName };
+                openReviewModal();
+            });
+        });
+        updateProductCardRatings();
+    }
+
+    // Modal star rating logic
+    function openReviewModal() {
+        const modal = document.getElementById('reviewModal');
+        document.getElementById('reviewerName').value = "Guest";
+        document.getElementById('reviewComment').value = "";
+        selectedStar = 0;
+        updateModalStars(0);
+        modal.style.display = "flex";
+    }
+
+    function updateModalStars(rating) {
+        const stars = document.querySelectorAll('#modalStarRating i');
+        stars.forEach((star, idx) => {
+            if(idx < rating) star.className = "fas fa-star";
+            else star.className = "far fa-star";
+        });
+    }
+
+    // Cart logic (same as before)
+    let cart = [];
+    function addToCart(product, silent = false) {
+        const exist = cart.find(i => i.id === product.id);
+        if(exist) exist.qty += 1;
+        else cart.push({ ...product, qty: 1 });
+        updateCartUI();
+        if(!silent) showToast(`✔️ ${product.name} added`);
+    }
+    function removeFromCart(id) {
+        const idx = cart.findIndex(i => i.id === id);
+        if(idx !== -1) {
+            if(cart[idx].qty > 1) cart[idx].qty -= 1;
+            else cart.splice(idx,1);
+        }
+        updateCartUI();
+    }
+    function updateCartUI() {
+        const count = cart.reduce((s,i)=>s+i.qty,0);
+        document.getElementById('cartCount').innerText = count;
+        const container = document.getElementById('cartItemsList');
+        if(container) {
+            if(cart.length===0) container.innerHTML = '<p style="color:#aaa; text-align:center; margin-top:2rem;">Your cart is empty</p>';
+            else {
+                container.innerHTML = cart.map(item => `
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; padding:10px; background:#f9f9f9; border-radius:10px;">
+                        <div style="flex:1;">
+                            <div style="font-weight:600; font-size:0.9rem;">${item.name}</div>
+                            <div style="font-size:0.8rem; color:#888;">$${item.price.toFixed(2)} each</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <button class="qty-btn" data-id="${item.id}" data-action="minus" style="width:24px;height:24px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:0.9rem;display:flex;align-items:center;justify-content:center;">−</button>
+                            <span style="font-weight:600; min-width:18px; text-align:center;">${item.qty}</span>
+                            <button class="qty-btn" data-id="${item.id}" data-action="plus" style="width:24px;height:24px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:0.9rem;display:flex;align-items:center;justify-content:center;">+</button>
+                        </div>
+                        <div style="font-weight:700; font-size:0.9rem; min-width:52px; text-align:right;">$${(item.price*item.qty).toFixed(2)}</div>
+                        <button class="remove-item" data-id="${item.id}" style="background:none; border:none; color:#DC2626; cursor:pointer; padding:0 2px;"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                `).join('');
+                document.querySelectorAll('.remove-item').forEach(btn => {
+                    btn.addEventListener('click', () => removeFromCartFull(parseInt(btn.dataset.id)));
+                });
+                document.querySelectorAll('.qty-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = parseInt(btn.dataset.id);
+                        if(btn.dataset.action === 'plus') addToCart(cart.find(i=>i.id===id), true);
+                        else removeFromCart(id);
+                    });
+                });
+            }
+        }
+        const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+        document.getElementById('cartTotal').innerText = total.toFixed(2);
+        const sub = document.getElementById('cartSubtotal');
+        if(sub) sub.innerText = total.toFixed(2);
+    }
+    function removeFromCartFull(id) {
+        cart = cart.filter(i => i.id !== id);
+        updateCartUI();
+    }
+    function showToast(msg) {
+        let toast = document.createElement('div');
+        toast.innerText = msg;
+        toast.style.position = 'fixed'; toast.style.bottom = '20px'; toast.style.right = '20px';
+        toast.style.background = '#111'; toast.style.color = 'white'; toast.style.padding = '10px 20px';
+        toast.style.borderRadius = '40px'; toast.style.zIndex = '1001';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+
+    // Modal event listeners
+    const modal = document.getElementById('reviewModal');
+    document.getElementById('closeModalBtn').onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if(e.target === modal) modal.style.display = "none"; };
+    const starIcons = document.querySelectorAll('#modalStarRating i');
+    starIcons.forEach(star => {
+        star.addEventListener('click', (e) => {
+            selectedStar = parseInt(star.dataset.value);
+            updateModalStars(selectedStar);
+        });
+    });
+    document.getElementById('submitReviewBtn').addEventListener('click', () => {
+        if(!currentProductForReview) return;
+        const userName = document.getElementById('reviewerName').value.trim() || "Guest";
+        const comment = document.getElementById('reviewComment').value.trim();
+        if(selectedStar === 0) { alert("Please select a star rating!"); return; }
+        if(comment === "") { alert("Please write a comment about the shoe."); return; }
+        addReview(currentProductForReview.id, currentProductForReview.name, userName, selectedStar, comment);
+        modal.style.display = "none";
+        currentProductForReview = null;
+        renderProducts(); // refresh product cards rating display
+    });
+
+    function renderPromotions() {
+        const promoGrid = document.getElementById('promoGrid');
+        promoGrid.innerHTML = promotions.map(p => `<div class="promo-card"><i class="fas fa-tags" style="font-size:2rem; color:#DC2626;"></i><h3>${p.title}</h3><p>${p.desc}</p><small>${p.valid}</small><button class="btn-outline" style="margin-top:12px;">Grab Deal</button></div>`).join('');
+    }
+
+    // search event
+    document.getElementById('searchInput')?.addEventListener('input', () => renderProducts());
+
+    // cart sidebar
+    document.getElementById('cartIcon').onclick = () => document.getElementById('cartSidebar').classList.add('open');
+    document.getElementById('closeCart').onclick = () => document.getElementById('cartSidebar').classList.remove('open');
+    // QR Payment Modal logic
+    function openQrModal() {
+        if (!cart.length) { alert("Cart is empty!"); return; }
+        // Populate total
+        const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        document.getElementById('qrTotalAmount').textContent = '$' + total.toFixed(2);
+        // Populate items
+        document.getElementById('qrItemsList').innerHTML = cart.map(i =>
+            `<div class="qr-item-row">
+                <span class="item-name">${i.name} <span style="color:#aaa;">×${i.qty}</span></span>
+                <span class="item-price">$${(i.price * i.qty).toFixed(2)}</span>
+            </div>`
+        ).join('');
+        // Reset success overlay
+        document.getElementById('qrSuccess').classList.remove('show');
+        document.getElementById('qrPayModal').classList.add('open');
+    }
+
+    function closeQrModal() {
+        document.getElementById('qrPayModal').classList.remove('open');
+    }
+
+    function confirmPayment() {
+        // Build & save order
+        const order = {
+            id: 'ORD-' + Date.now(),
+            date: new Date().toISOString(),
+            items: cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+            total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+            status: 'Pending'
+        };
+        const existing = JSON.parse(localStorage.getItem('stride_orders') || '[]');
+        existing.unshift(order);
+        localStorage.setItem('stride_orders', JSON.stringify(existing));
+        // Show success
+        document.getElementById('qrOrderId').textContent = order.id;
+        document.getElementById('qrSuccess').classList.add('show');
+        // Clear cart & close after delay
+        cart = [];
+        updateCartUI();
+        document.getElementById('cartSidebar').classList.remove('open');
+        setTimeout(() => closeQrModal(), 2800);
+    }
+
+    document.getElementById('checkoutBtn').onclick = openQrModal;
+    document.getElementById('closeQrBtn').onclick   = closeQrModal;
+    document.getElementById('cancelQrBtn').onclick  = closeQrModal;
+    document.getElementById('confirmPaidBtn').onclick = confirmPayment;
+    document.getElementById('qrPayModal').addEventListener('click', e => {
+        if (e.target === document.getElementById('qrPayModal')) closeQrModal();
+    });
+    document.getElementById('shopNowBtn').onclick = () => document.getElementById('products').scrollIntoView({behavior:'smooth'});
+    document.getElementById('mobileMenu').onclick = () => document.getElementById('navLinks').classList.toggle('active');
+    document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => document.getElementById('navLinks')?.classList.remove('active')));
+
+    loadReviews();
+    renderProducts();
+    renderPromotions();
+    updateCartUI();
+</script>
+</body>
+</html>

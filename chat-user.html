@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KI STORE — Support Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+ <link rel="icon" type="image/jpeg" href="logo3.png">
+    <link rel="shortcut icon" type="image/jpeg" href="logo3.png">
+<style>
+:root{
+  --bg:#0a0a0f;--surface:#111118;--surface2:#18181f;--border:#25252f;
+  --accent:#4f6ef7;--accent2:#7c3aed;--danger:#ef4444;--success:#22c55e;
+  --warning:#f59e0b;--text:#e8e8f0;--text-muted:#6b6b80;--text-dim:#9999b0;
+  --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;--radius:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+/* ── AUTH SCREENS ── */
+.screen{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:20px;}
+.screen.active{display:flex;}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:44px 38px;width:420px;max-width:100%;box-shadow:0 30px 80px rgba(0,0,0,.6);}
+.brand{font-family:var(--mono);font-size:1.3rem;color:var(--accent);letter-spacing:3px;margin-bottom:4px;}
+.brand-sub{color:var(--text-muted);font-size:0.78rem;margin-bottom:2rem;}
+.auth-card h2{font-size:1.25rem;font-weight:700;margin-bottom:1.5rem;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;}
+.form-group input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:11px 14px;border-radius:10px;font-family:var(--sans);font-size:0.95rem;outline:none;transition:border-color .2s;}
+.form-group input:focus{border-color:var(--accent);}
+.avatar-upload{display:flex;align-items:center;gap:14px;margin-bottom:1rem;}
+.avatar-preview{width:56px;height:56px;border-radius:50%;border:2px solid var(--border);object-fit:cover;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:1.3rem;overflow:hidden;flex-shrink:0;}
+.avatar-preview img{width:100%;height:100%;object-fit:cover;}
+.btn-upload{background:none;border:1px dashed var(--border);color:var(--text-dim);padding:7px 14px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:0.82rem;transition:all .2s;}
+.btn-upload:hover{border-color:var(--accent);color:var(--accent);}
+.btn-primary{width:100%;background:var(--accent);color:#fff;border:none;padding:12px;border-radius:10px;font-family:var(--sans);font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:6px;}
+.btn-primary:hover{opacity:.85;}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+.auth-switch{text-align:center;margin-top:16px;font-size:0.84rem;color:var(--text-muted);}
+.auth-switch a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:600;}
+.auth-switch a:hover{text-decoration:underline;}
+.err{color:var(--danger);font-size:0.8rem;margin-top:8px;display:none;}
+.err.show{display:block;}
+
+/* ── CHAT APP ── */
+#chatApp{display:none;height:100vh;flex-direction:column;}
+#chatApp.active{display:flex;}
+
+.app-topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:60px;flex-shrink:0;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.brand-sm{font-family:var(--mono);font-size:0.95rem;color:var(--accent);letter-spacing:2px;}
+.admin-info{display:flex;align-items:center;gap:8px;}
+.admin-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:#fff;font-family:var(--mono);}
+.admin-name-wrap{display:flex;flex-direction:column;}
+.admin-name{font-size:0.88rem;font-weight:600;}
+.admin-status{display:flex;align-items:center;gap:5px;font-size:0.72rem;color:var(--text-muted);}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--success);display:inline-block;}
+.status-dot.offline{background:var(--text-muted);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:40px;padding:4px 12px 4px 4px;}
+.user-chip-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--text-muted);overflow:hidden;}
+.user-chip-avatar img{width:100%;height:100%;object-fit:cover;}
+.user-chip-name{font-size:0.82rem;font-weight:500;}
+.btn-icon-sm{background:none;border:1px solid var(--border);color:var(--text-muted);width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.78rem;transition:all .15s;}
+.btn-icon-sm:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── MAIN LAYOUT ── */
+.chat-layout{flex:1;display:flex;overflow:hidden;}
+.chat-sidebar{width:260px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar-header{padding:16px;border-bottom:1px solid var(--border);}
+.sidebar-header h3{font-size:0.82rem;font-weight:600;margin-bottom:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+.sidebar-nav .nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;color:var(--text-dim);font-size:0.88rem;font-weight:500;transition:all .15s;border-radius:0;}
+.sidebar-nav .nav-item:hover{background:var(--surface2);color:var(--text);}
+.sidebar-nav .nav-item.active{background:rgba(79,110,247,.12);color:var(--accent);border-right:2px solid var(--accent);}
+.sidebar-nav .nav-item i{width:18px;font-size:0.82rem;}
+.unread-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:0.62rem;font-family:var(--mono);padding:2px 6px;border-radius:20px;display:none;}
+.unread-badge.show{display:inline-block;}
+
+/* ── PANELS ── */
+.panel{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.panel.active{display:flex;}
+
+/* Chat Panel */
+.chat-window{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+.chat-window::-webkit-scrollbar{width:4px;}
+.chat-window::-webkit-scrollbar-track{background:transparent;}
+.chat-window::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+.msg-row{display:flex;gap:10px;align-items:flex-end;max-width:78%;}
+.msg-row.mine{flex-direction:row-reverse;align-self:flex-end;}
+.msg-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:var(--text-muted);overflow:hidden;}
+.msg-avatar img{width:100%;height:100%;object-fit:cover;}
+.msg-content{display:flex;flex-direction:column;gap:3px;}
+.msg-row.mine .msg-content{align-items:flex-end;}
+.msg-sender{font-size:0.72rem;color:var(--text-muted);font-weight:500;padding:0 4px;}
+.msg-bubble{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:0.88rem;line-height:1.5;word-break:break-word;position:relative;}
+.msg-row.mine .msg-bubble{background:rgba(79,110,247,.18);border-color:rgba(79,110,247,.3);color:var(--text);}
+.msg-time{font-size:0.68rem;color:var(--text-muted);padding:0 4px;font-family:var(--mono);}
+.msg-status{font-size:0.68rem;color:var(--text-muted);padding:0 4px;}
+.msg-status.seen{color:var(--accent);}
+.date-divider{display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--text-muted);font-size:0.72rem;font-family:var(--mono);}
+.date-divider::before,.date-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.empty-chat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-muted);gap:12px;text-align:center;padding:40px;}
+.empty-chat i{font-size:2.5rem;opacity:.3;}
+.empty-chat p{font-size:0.88rem;}
+
+/* Chat Input */
+.chat-input-area{background:var(--surface);border-top:1px solid var(--border);padding:16px 20px;display:flex;align-items:flex-end;gap:10px;}
+.input-wrap{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:flex-end;gap:8px;transition:border-color .2s;}
+.input-wrap:focus-within{border-color:var(--accent);}
+.msg-input{flex:1;background:none;border:none;color:var(--text);font-family:var(--sans);font-size:0.92rem;outline:none;resize:none;max-height:100px;line-height:1.5;}
+.msg-input::placeholder{color:var(--text-muted);}
+.btn-send{background:var(--accent);color:#fff;border:none;width:42px;height:42px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:opacity .2s;flex-shrink:0;}
+.btn-send:hover{opacity:.85;}
+.btn-send:disabled{opacity:.4;cursor:not-allowed;}
+
+/* Profile Panel */
+.profile-panel-inner{flex:1;overflow-y:auto;padding:28px;}
+.profile-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;max-width:480px;}
+.profile-avatar-big{width:80px;height:80px;border-radius:50%;border:3px solid var(--accent);object-fit:cover;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--text-muted);margin-bottom:16px;overflow:hidden;position:relative;}
+.profile-avatar-big img{width:100%;height:100%;object-fit:cover;}
+.profile-card h2{font-size:1.15rem;font-weight:700;margin-bottom:4px;}
+.profile-card .email{color:var(--text-muted);font-size:0.82rem;font-family:var(--mono);margin-bottom:20px;}
+.profile-section-label{font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;margin-top:20px;}
+.btn-danger-sm{background:none;border:1px solid var(--danger);color:var(--danger);padding:8px 16px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:0.85rem;transition:all .2s;margin-top:20px;}
+.btn-danger-sm:hover{background:rgba(239,68,68,.1);}
+.profile-save{background:var(--accent);color:#fff;border:none;padding:10px 22px;border-radius:10px;font-family:var(--sans);font-size:0.9rem;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:16px;}
+.profile-save:hover{opacity:.85;}
+
+/* History Panel */
+.history-list{padding:20px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;}
+.history-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;}
+.history-item:hover{border-color:var(--accent);background:rgba(79,110,247,.05);}
+.history-item .hi-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.history-item .hi-date{font-size:0.72rem;font-family:var(--mono);color:var(--text-muted);}
+.history-item .hi-preview{font-size:0.85rem;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.history-item .hi-sender{font-size:0.72rem;color:var(--accent);font-weight:600;}
+.panel-hdr{padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between;}
+.panel-hdr h2{font-size:1rem;font-weight:700;}
+.panel-hdr .count{font-size:0.78rem;color:var(--text-muted);font-family:var(--mono);}
+
+/* ── NOTIFICATION ── */
+.notif-toast{position:fixed;top:20px;right:20px;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:9999;transform:translateY(-80px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);max-width:320px;}
+.notif-toast.show{transform:translateY(0);opacity:1;}
+.notif-toast i{color:var(--accent);font-size:1.1rem;}
+.notif-body{flex:1;}
+.notif-title{font-size:0.82rem;font-weight:700;margin-bottom:2px;}
+.notif-msg{font-size:0.78rem;color:var(--text-muted);}
+.notif-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:8888;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;width:340px;max-width:95vw;text-align:center;}
+.modal-box h3{font-size:1rem;font-weight:700;margin-bottom:8px;}
+.modal-box p{font-size:0.85rem;color:var(--text-muted);margin-bottom:24px;}
+.modal-actions{display:flex;gap:10px;}
+.btn-cancel{flex:1;background:none;border:1px solid var(--border);color:var(--text-muted);padding:10px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:0.88rem;transition:all .2s;}
+.btn-cancel:hover{border-color:var(--text-dim);color:var(--text);}
+.btn-confirm-del{flex:1;background:var(--danger);color:#fff;border:none;padding:10px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:0.88rem;font-weight:700;transition:opacity .2s;}
+.btn-confirm-del:hover{opacity:.85;}
+
+/* Typing indicator */
+.typing-indicator{display:none;align-items:center;gap:6px;padding:0 20px 10px;color:var(--text-muted);font-size:0.78rem;}
+.typing-indicator.show{display:flex;}
+.typing-dots span{width:5px;height:5px;border-radius:50%;background:var(--text-muted);display:inline-block;animation:bounce .9s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.15s;}
+.typing-dots span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+
+/* ── BACK TO STORE ── */
+.back-link{font-size:0.78rem;color:var(--accent);text-decoration:none;font-family:var(--mono);display:flex;align-items:center;gap:6px;border:1px solid var(--border);padding:6px 12px;border-radius:6px;transition:all .15s;}
+.back-link:hover{background:rgba(79,110,247,.1);border-color:var(--accent);}
+
+/* ── EMOJI PICKER ── */
+.emoji-btn{background:none;border:1px solid var(--border);color:var(--text-muted);width:36px;height:36px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .15s;flex-shrink:0;}
+.emoji-btn:hover{border-color:var(--accent);background:rgba(79,110,247,.1);}
+.emoji-picker{position:absolute;bottom:72px;left:16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px;width:320px;box-shadow:0 16px 48px rgba(0,0,0,.6);z-index:200;display:none;animation:popIn .18s cubic-bezier(.34,1.56,.64,1);}
+.emoji-picker.open{display:block;}
+@keyframes popIn{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.emoji-picker-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;}
+.ep-tab{background:none;border:none;font-size:1.1rem;padding:5px 7px;border-radius:8px;cursor:pointer;transition:background .15s;line-height:1;}
+.ep-tab:hover,.ep-tab.active{background:rgba(79,110,247,.18);}
+.emoji-search{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:8px;font-family:var(--sans);font-size:0.82rem;outline:none;margin-bottom:8px;}
+.emoji-search:focus{border-color:var(--accent);}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:180px;overflow-y:auto;}
+.emoji-grid::-webkit-scrollbar{width:3px;}
+.emoji-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+.ep-emoji{background:none;border:none;font-size:1.25rem;padding:5px;border-radius:6px;cursor:pointer;transition:background .1s;line-height:1;text-align:center;}
+.ep-emoji:hover{background:rgba(79,110,247,.18);}
+
+/* ── PRODUCT PICKER ── */
+.product-btn{background:none;border:1px solid var(--border);color:var(--text-muted);width:36px;height:36px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.9rem;transition:all .15s;flex-shrink:0;}
+.product-btn:hover{border-color:var(--warning);color:var(--warning);background:rgba(245,158,11,.08);}
+.product-picker{position:absolute;bottom:72px;left:60px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;width:340px;box-shadow:0 16px 48px rgba(0,0,0,.6);z-index:200;display:none;animation:popIn .18px cubic-bezier(.34,1.56,.64,1);}
+.product-picker.open{display:block;animation:popIn .18s cubic-bezier(.34,1.56,.64,1);}
+.pp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.pp-header h4{font-size:0.82rem;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+.pp-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.9rem;}
+.pp-search{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:8px;font-family:var(--sans);font-size:0.82rem;outline:none;margin-bottom:8px;}
+.pp-search:focus{border-color:var(--warning);}
+.pp-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;}
+.pp-list::-webkit-scrollbar{width:3px;}
+.pp-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+.pp-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;}
+.pp-item:hover{border-color:var(--warning);background:rgba(245,158,11,.06);}
+.pp-item-img{width:40px;height:40px;border-radius:7px;object-fit:cover;background:var(--surface2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.pp-item-img img{width:100%;height:100%;object-fit:cover;border-radius:7px;}
+.pp-item-info{flex:1;min-width:0;}
+.pp-item-name{font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pp-item-desc{font-size:0.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pp-item-price{font-family:var(--mono);font-size:0.82rem;color:var(--warning);font-weight:700;flex-shrink:0;}
+
+/* ── PRODUCT CARD IN CHAT ── */
+.msg-product-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-top:4px;max-width:260px;}
+.msg-product-card img{width:42px;height:42px;border-radius:7px;object-fit:cover;flex-shrink:0;}
+.msg-product-card .mpc-emoji{font-size:1.5rem;width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mpc-info{flex:1;min-width:0;}
+.mpc-name{font-size:0.82rem;font-weight:700;color:var(--text);}
+.mpc-price{font-family:var(--mono);font-size:0.78rem;color:var(--warning);}
+.mpc-desc{font-size:0.7rem;color:var(--text-muted);margin-top:1px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .chat-sidebar{width:100%;border-right:none;border-bottom:1px solid var(--border);flex-direction:row;overflow-x:auto;}
+  .sidebar-header{display:none;}
+  .sidebar-nav{display:flex;flex-direction:row;padding:0;}
+  .sidebar-nav .nav-item{flex-direction:column;gap:4px;font-size:0.7rem;padding:12px 14px;border-right:none;border-bottom:2px solid transparent;}
+  .sidebar-nav .nav-item.active{border-right:none;border-bottom:2px solid var(--accent);}
+  .chat-layout{flex-direction:column;}
+  .profile-panel-inner{padding:16px;}
+  .auth-card{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── REGISTER SCREEN ── -->
+<div class="screen active" id="registerScreen">
+  <div class="auth-card">
+    <div class="brand">KI SHOES.</div>
+    <div class="brand-sub">Support Chat — Create an account</div>
+    <h2>Register</h2>
+    <div class="avatar-upload">
+      <div class="avatar-preview" id="regAvatarPreview"><i class="fas fa-user"></i></div>
+      <div>
+        <label class="btn-upload" for="regAvatarInput"><i class="fas fa-camera"></i> Upload Photo</label>
+        <input type="file" id="regAvatarInput" accept="image/*" style="display:none"/>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">Optional</div>
+      </div>
+    </div>
+    <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="e.g. Jane Smith"/></div>
+    <div class="form-group"><label>Username</label><input type="text" id="regUsername" placeholder="e.g. janesmith"/></div>
+    <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="regPass" placeholder="Min 6 characters"/></div>
+    <div class="err" id="regErr"></div>
+    <button class="btn-primary" id="regBtn">Create Account</button>
+    <div class="auth-switch">Already have an account? <a onclick="showLogin()">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ── LOGIN SCREEN ── -->
+<div class="screen" id="loginScreen">
+  <div class="auth-card">
+    <div class="brand">KI SHOES.</div>
+    <div class="brand-sub">Support Chat — Sign in to your account</div>
+    <h2>Welcome back</h2>
+    <div class="form-group"><label>Username or Email</label><input type="text" id="loginId" placeholder="Username or email"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="Password"/></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn-primary" id="loginBtn">Sign In</button>
+    <div class="auth-switch">No account? <a onclick="showRegister()">Create one</a></div>
+  </div>
+</div>
+
+<!-- ── CHAT APP ── -->
+<div id="chatApp">
+  <div class="app-topbar">
+    <div class="topbar-left">
+      <span class="brand-sm">KI SHOES.</span>
+      <div style="width:1px;height:20px;background:var(--border);"></div>
+      <div class="admin-info">
+        <div class="admin-avatar">KI</div>
+        <div class="admin-name-wrap">
+          <div class="admin-name">KI Store Support</div>
+          <div class="admin-status"><span class="status-dot" id="adminStatusDot"></span><span id="adminStatusText">Online</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip" id="userChip">
+        <div class="user-chip-avatar" id="topAvatarWrap"></div>
+        <span class="user-chip-name" id="topUserName"></span>
+      </div>
+      <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Store</a>
+      <button class="btn-icon-sm" id="logoutBtnTop" title="Sign Out"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </div>
+
+  <div class="chat-layout">
+    <!-- Sidebar -->
+    <div class="chat-sidebar">
+      <div class="sidebar-header"><h3>Menu</h3></div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-panel="chat" onclick="switchPanel('chat')">
+          <i class="fas fa-comment-dots"></i> Chat Support
+          <span class="unread-badge" id="chatUnreadBadge">0</span>
+        </div>
+        <div class="nav-item" data-panel="history" onclick="switchPanel('history')">
+          <i class="fas fa-history"></i> History
+        </div>
+        <div class="nav-item" data-panel="profile" onclick="switchPanel('profile')">
+          <i class="fas fa-user-circle"></i> Profile
+        </div>
+      </nav>
+    </div>
+
+    <!-- PANEL: Chat -->
+    <div class="panel active" id="panel-chat" style="position:relative;">
+      <div class="chat-window" id="chatWindow">
+        <div class="empty-chat" id="emptyChatMsg">
+          <i class="fas fa-comments"></i>
+          <p>Send a message to start chatting with our support team!</p>
+        </div>
+      </div>
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        Admin is typing…
+      </div>
+      <!-- Emoji Picker -->
+      <div class="emoji-picker" id="emojiPicker">
+        <div class="emoji-picker-tabs" id="emojiTabs"></div>
+        <input class="emoji-search" id="emojiSearch" placeholder="🔍 Search emoji…" autocomplete="off"/>
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+      <!-- Product Picker -->
+      <div class="product-picker" id="productPicker">
+        <div class="pp-header">
+          <h4>🛍️ Share a Product</h4>
+          <button class="pp-close" onclick="closeProductPicker()"><i class="fas fa-times"></i></button>
+        </div>
+        <input class="pp-search" id="ppSearch" placeholder="Search products…" oninput="renderProductPicker()" autocomplete="off"/>
+        <div class="pp-list" id="ppList"></div>
+      </div>
+      <div class="chat-input-area" style="position:relative;">
+        <button class="emoji-btn" id="emojiBtnToggle" title="Emoji">😊</button>
+        <button class="product-btn" id="productBtnToggle" title="Share Product"><i class="fas fa-shoe-prints"></i></button>
+        <div class="input-wrap">
+          <textarea class="msg-input" id="msgInput" placeholder="Type a message… 😄" rows="1"></textarea>
+        </div>
+        <button class="btn-send" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- PANEL: History -->
+    <div class="panel" id="panel-history">
+      <div class="panel-hdr">
+        <h2>Message History</h2>
+        <span class="count" id="historyCount">0 messages</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <!-- PANEL: Profile -->
+    <div class="panel" id="panel-profile">
+      <div class="profile-panel-inner">
+        <div class="profile-card">
+          <div class="profile-avatar-big" id="profileAvatarBig"><i class="fas fa-user"></i></div>
+          <h2 id="profileName">–</h2>
+          <div class="email" id="profileEmail">–</div>
+          <div class="profile-section-label">Edit Profile</div>
+          <div class="form-group"><label>Full Name</label><input type="text" id="editName"/></div>
+          <div class="form-group"><label>Username</label><input type="text" id="editUsername"/></div>
+          <div class="form-group"><label>Update Profile Photo</label>
+            <label class="btn-upload" for="editAvatarInput" style="display:inline-block;margin-top:4px;"><i class="fas fa-camera"></i> Change Photo</label>
+            <input type="file" id="editAvatarInput" accept="image/*" style="display:none"/>
+          </div>
+          <div class="err" id="profileErr" style="margin-top:8px;"></div>
+          <button class="profile-save" id="saveProfileBtn">Save Changes</button>
+          <div>
+            <button class="btn-danger-sm" id="deleteAccountBtn"><i class="fas fa-trash"></i> Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Toast -->
+<div class="notif-toast" id="notifToast">
+  <i class="fas fa-bell"></i>
+  <div class="notif-body">
+    <div class="notif-title" id="notifTitle">New Message</div>
+    <div class="notif-msg" id="notifMsg"></div>
+  </div>
+  <button class="notif-close" onclick="hideNotif()"><i class="fas fa-times"></i></button>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="confirmTitle">Confirm</h3>
+    <p id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-del" id="confirmYes">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STORAGE HELPERS
+// ═══════════════════════════════════════════
+const DB = {
+  get:(k)=>{ try{ return JSON.parse(localStorage.getItem(k)); }catch{return null;} },
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+  del:(k)=>localStorage.removeItem(k),
+};
+
+const USERS_KEY='ki_users';
+const MSGS_KEY='ki_messages';
+const SESSION_KEY='ki_session';
+
+function getUsers(){ return DB.get(USERS_KEY)||{}; }
+function saveUsers(u){ DB.set(USERS_KEY,u); }
+function getMsgs(){ return DB.get(MSGS_KEY)||{}; }
+function saveMsgs(m){ DB.set(MSGS_KEY,m); }
+function getSession(){ return DB.get(SESSION_KEY); }
+function setSession(u){ DB.set(SESSION_KEY,u); }
+
+// ═══════════════════════════════════════════
+//  CURRENT USER STATE
+// ═══════════════════════════════════════════
+let currentUser=null;
+let regAvatarData='';
+let editAvatarData='';
+let pollInterval=null;
+let lastMsgCount=0;
+let isOnChatPanel=true;
+let unreadCount=0;
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+(function init(){
+  const sess=getSession();
+  if(sess){
+    const users=getUsers();
+    if(users[sess]){ currentUser=users[sess]; startApp(); return; }
+    DB.del(SESSION_KEY);
+  }
+  showRegister();
+})();
+
+// ═══════════════════════════════════════════
+//  AUTH SCREENS
+// ═══════════════════════════════════════════
+function showRegister(){
+  document.getElementById('registerScreen').classList.add('active');
+  document.getElementById('loginScreen').classList.remove('active');
+}
+function showLogin(){
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('registerScreen').classList.remove('active');
+}
+function showErr(id,msg){ const e=document.getElementById(id); e.textContent=msg; e.classList.add('show'); }
+function clearErr(id){ document.getElementById(id).classList.remove('show'); }
+
+// Avatar preview for register
+document.getElementById('regAvatarInput').addEventListener('change',function(){
+  const file=this.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{ regAvatarData=e.target.result; document.getElementById('regAvatarPreview').innerHTML=`<img src="${regAvatarData}"/>`; };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('regBtn').addEventListener('click',doRegister);
+document.getElementById('regPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doRegister(); });
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+document.getElementById('loginPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+
+function doRegister(){
+  clearErr('regErr');
+  const name=document.getElementById('regName').value.trim();
+  const uname=document.getElementById('regUsername').value.trim().toLowerCase();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('regPass').value;
+  if(!name||!uname||!email||!pass){ showErr('regErr','Please fill in all fields.'); return; }
+  if(pass.length<6){ showErr('regErr','Password must be at least 6 characters.'); return; }
+  if(!/^[a-z0-9_]+$/.test(uname)){ showErr('regErr','Username can only contain letters, numbers, underscores.'); return; }
+  const users=getUsers();
+  if(users[uname]){ showErr('regErr','Username already taken.'); return; }
+  if(Object.values(users).find(u=>u.email===email)){ showErr('regErr','Email already registered.'); return; }
+  const user={ id:uname, name, username:uname, email, password:pass, avatar:regAvatarData, createdAt:new Date().toISOString(), online:true, lastSeen:new Date().toISOString() };
+  users[uname]=user; saveUsers(users);
+  currentUser=user; setSession(uname);
+  startApp();
+}
+
+function doLogin(){
+  clearErr('loginErr');
+  const id=document.getElementById('loginId').value.trim().toLowerCase();
+  const pass=document.getElementById('loginPass').value;
+  if(!id||!pass){ showErr('loginErr','Please fill in all fields.'); return; }
+  const users=getUsers();
+  const user=users[id]||Object.values(users).find(u=>u.email===id);
+  if(!user||user.password!==pass){ showErr('loginErr','Invalid username/email or password.'); return; }
+  user.online=true; user.lastSeen=new Date().toISOString();
+  users[user.username]=user; saveUsers(users);
+  currentUser=user; setSession(user.username);
+  startApp();
+}
+
+// ═══════════════════════════════════════════
+//  START APP
+// ═══════════════════════════════════════════
+function startApp(){
+  document.getElementById('registerScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('chatApp').classList.add('active');
+  updateTopbar();
+  loadProfile();
+  renderChat();
+  renderHistory();
+  startPolling();
+  updateAdminStatus();
+}
+
+function updateTopbar(){
+  document.getElementById('topUserName').textContent=currentUser.name;
+  const wrap=document.getElementById('topAvatarWrap');
+  if(currentUser.avatar) wrap.innerHTML=`<img src="${currentUser.avatar}"/>`;
+  else wrap.textContent=currentUser.name[0].toUpperCase();
+}
+
+function updateAdminStatus(){
+  // Admin "online" if they've been in admin panel in last 3 minutes
+  const lastAdmin=localStorage.getItem('ki_admin_active');
+  const isOnline=lastAdmin&&(Date.now()-parseInt(lastAdmin))<3*60*1000;
+  document.getElementById('adminStatusDot').className='status-dot'+(isOnline?'':' offline');
+  document.getElementById('adminStatusText').textContent=isOnline?'Online':'Offline';
+}
+
+// ═══════════════════════════════════════════
+//  PANEL SWITCHING
+// ═══════════════════════════════════════════
+function switchPanel(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelector(`[data-panel="${name}"]`).classList.add('active');
+  isOnChatPanel=(name==='chat');
+  if(name==='chat'){ unreadCount=0; updateUnreadBadge(); scrollToBottom(); }
+  if(name==='history') renderHistory();
+  if(name==='profile') loadProfile();
+}
+
+// ═══════════════════════════════════════════
+//  CHAT
+// ═══════════════════════════════════════════
+function getMyMsgs(){
+  const all=getMsgs();
+  return all[currentUser.username]||[];
+}
+function saveMyMsgs(msgs){
+  const all=getMsgs();
+  all[currentUser.username]=msgs;
+  saveMsgs(all);
+}
+
+function sendMessage(){
+  const input=document.getElementById('msgInput');
+  const text=input.value.trim();
+  if(!text) return;
+  const msg={ id:Date.now(), from:'user', text, time:new Date().toISOString(), seen:false, adminRead:false };
+  const msgs=getMyMsgs();
+  msgs.push(msg);
+  saveMyMsgs(msgs);
+  input.value=''; input.style.height='auto';
+  renderChat();
+  scrollToBottom();
+  // Simulate typing response sometimes
+  simulateAdminTyping();
+}
+
+function simulateAdminTyping(){
+  // Show typing indicator briefly (simulated), remove automatically
+  // Real admin replies come via poll
+}
+
+function renderChat(){
+  const msgs=getMyMsgs();
+  const window_=document.getElementById('chatWindow');
+  const empty=document.getElementById('emptyChatMsg');
+  if(!msgs.length){ empty.style.display='flex'; window_.innerHTML=''; window_.appendChild(empty); return; }
+  empty.style.display='none';
+  let html=''; let lastDate='';
+  msgs.forEach(msg=>{
+    const d=new Date(msg.time);
+    const dateStr=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+    if(dateStr!==lastDate){ html+=`<div class="date-divider">${dateStr}</div>`; lastDate=dateStr; }
+    const timeStr=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+    const isMe=msg.from==='user';
+    const avatarHtml=isMe
+      ?(currentUser.avatar?`<div class="msg-avatar"><img src="${currentUser.avatar}"/></div>`:`<div class="msg-avatar">${currentUser.name[0]}</div>`)
+      :`<div class="msg-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:var(--mono);font-size:0.7rem;font-weight:700;">KI</div>`;
+    const senderName=isMe?'You':'KI Support';
+    const seenHtml=isMe?`<span class="msg-status${msg.seen?' seen':''}"><i class="fas fa-${msg.seen?'check-double':'check'}"></i></span>`:'';
+    html+=`<div class="msg-row${isMe?' mine':''}">
+      ${avatarHtml}
+      <div class="msg-content">
+        <span class="msg-sender">${senderName}</span>
+        <div class="msg-bubble">${esc(msg.text)}</div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="msg-time">${timeStr}</span>${seenHtml}
+        </div>
+      </div>
+    </div>`;
+  });
+  window_.innerHTML=html;
+  // Re-add empty if needed
+  scrollToBottom();
+}
+
+function scrollToBottom(){
+  const w=document.getElementById('chatWindow');
+  setTimeout(()=>{ w.scrollTop=w.scrollHeight; },50);
+}
+
+// ═══════════════════════════════════════════
+//  POLLING (simulates real-time)
+// ═══════════════════════════════════════════
+function startPolling(){
+  if(pollInterval) clearInterval(pollInterval);
+  pollInterval=setInterval(()=>{
+    const msgs=getMyMsgs();
+    if(msgs.length!==lastMsgCount){
+      const newMsgs=msgs.slice(lastMsgCount);
+      const adminMsgs=newMsgs.filter(m=>m.from==='admin');
+      if(adminMsgs.length){
+        // Mark as seen if on chat panel
+        if(isOnChatPanel){
+          msgs.forEach(m=>{ if(m.from==='admin') m.seen=true; });
+          saveMyMsgs(msgs);
+        } else {
+          unreadCount+=adminMsgs.length;
+          updateUnreadBadge();
+          adminMsgs.forEach(m=>showNotif('KI Support',m.text));
+        }
+        if(isOnChatPanel) renderChat();
+      }
+      lastMsgCount=msgs.length;
+      if(isOnChatPanel) renderChat();
+      renderHistory();
+    }
+    updateAdminStatus();
+    // Mark admin msgs as seen if on chat
+    if(isOnChatPanel){
+      let changed=false;
+      msgs.forEach(m=>{ if(m.from==='admin'&&!m.seen){ m.seen=true; changed=true; } });
+      if(changed){ saveMyMsgs(msgs); }
+    }
+  },1500);
+  lastMsgCount=getMyMsgs().length;
+}
+
+function updateUnreadBadge(){
+  const b=document.getElementById('chatUnreadBadge');
+  if(unreadCount>0){ b.textContent=unreadCount; b.classList.add('show'); }
+  else b.classList.remove('show');
+}
+
+// ═══════════════════════════════════════════
+//  HISTORY
+// ═══════════════════════════════════════════
+function renderHistory(){
+  const msgs=getMyMsgs();
+  document.getElementById('historyCount').textContent=`${msgs.length} message${msgs.length!==1?'s':''}`;
+  const list=document.getElementById('historyList');
+  if(!msgs.length){ list.innerHTML=`<div style="text-align:center;color:var(--text-muted);padding:40px 0;font-size:.88rem;">No messages yet.</div>`; return; }
+  list.innerHTML=[...msgs].reverse().map(m=>{
+    const d=new Date(m.time);
+    const timeStr=d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const sender=m.from==='user'?'You':'KI Support';
+    return `<div class="history-item" onclick="switchPanel('chat')">
+      <div class="hi-meta"><span class="hi-sender">${sender}</span><span class="hi-date">${timeStr}</span></div>
+      <div class="hi-preview">${esc(m.text)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  PROFILE
+// ═══════════════════════════════════════════
+function loadProfile(){
+  document.getElementById('profileName').textContent=currentUser.name;
+  document.getElementById('profileEmail').textContent=currentUser.email;
+  document.getElementById('editName').value=currentUser.name;
+  document.getElementById('editUsername').value=currentUser.username;
+  const big=document.getElementById('profileAvatarBig');
+  if(currentUser.avatar) big.innerHTML=`<img src="${currentUser.avatar}"/>`;
+  else big.innerHTML=`<i class="fas fa-user"></i>`;
+}
+
+document.getElementById('editAvatarInput').addEventListener('change',function(){
+  const file=this.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{ editAvatarData=e.target.result; document.getElementById('profileAvatarBig').innerHTML=`<img src="${editAvatarData}"/>`; };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('saveProfileBtn').addEventListener('click',()=>{
+  clearErr('profileErr');
+  const name=document.getElementById('editName').value.trim();
+  const uname=document.getElementById('editUsername').value.trim().toLowerCase();
+  if(!name||!uname){ showErr('profileErr','Name and username required.'); return; }
+  if(!/^[a-z0-9_]+$/.test(uname)){ showErr('profileErr','Username: letters, numbers, underscores only.'); return; }
+  const users=getUsers();
+  if(uname!==currentUser.username&&users[uname]){ showErr('profileErr','Username already taken.'); return; }
+  // If username changed, migrate messages and session
+  const oldUname=currentUser.username;
+  const msgs=getMsgs();
+  if(oldUname!==uname){
+    msgs[uname]=msgs[oldUname]||[];
+    delete msgs[oldUname];
+    saveMsgs(msgs);
+    delete users[oldUname];
+  }
+  currentUser.name=name; currentUser.username=uname;
+  if(editAvatarData) currentUser.avatar=editAvatarData;
+  users[uname]=currentUser;
+  saveUsers(users); setSession(uname);
+  loadProfile(); updateTopbar();
+  showToast('Profile updated!');
+});
+
+document.getElementById('deleteAccountBtn').addEventListener('click',()=>{
+  openConfirm('Delete Account','This will permanently delete your account and all messages. Are you sure?',()=>{
+    const users=getUsers(); delete users[currentUser.username]; saveUsers(users);
+    const msgs=getMsgs(); delete msgs[currentUser.username]; saveMsgs(msgs);
+    DB.del(SESSION_KEY);
+    location.reload();
+  });
+});
+
+// ═══════════════════════════════════════════
+//  LOGOUT
+// ═══════════════════════════════════════════
+document.getElementById('logoutBtnTop').addEventListener('click',()=>{
+  if(pollInterval) clearInterval(pollInterval);
+  const users=getUsers();
+  if(users[currentUser.username]){ users[currentUser.username].online=false; saveUsers(users); }
+  DB.del(SESSION_KEY); currentUser=null; location.reload();
+});
+
+// ═══════════════════════════════════════════
+//  NOTIFICATION TOAST
+// ═══════════════════════════════════════════
+let notifTimeout=null;
+function showNotif(title,msg){
+  document.getElementById('notifTitle').textContent=title;
+  document.getElementById('notifMsg').textContent=msg.length>60?msg.slice(0,57)+'…':msg;
+  const t=document.getElementById('notifToast');
+  t.classList.add('show');
+  if(notifTimeout) clearTimeout(notifTimeout);
+  notifTimeout=setTimeout(hideNotif,4000);
+  // Browser notification if permitted
+  if(Notification.permission==='granted'){
+    new Notification('KI Support',{body:msg,icon:'logo3.png'});
+  }
+}
+function hideNotif(){ document.getElementById('notifToast').classList.remove('show'); }
+
+// Request notification permission
+if('Notification' in window && Notification.permission==='default'){
+  setTimeout(()=>Notification.requestPermission(),3000);
+}
+
+// ═══════════════════════════════════════════
+//  CONFIRM MODAL
+// ═══════════════════════════════════════════
+let confirmCallback=null;
+function openConfirm(title,msg,cb){
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmMsg').textContent=msg;
+  confirmCallback=cb;
+  document.getElementById('confirmModal').classList.add('open');
+}
+function closeConfirm(){ document.getElementById('confirmModal').classList.remove('open'); confirmCallback=null; }
+document.getElementById('confirmYes').addEventListener('click',()=>{ if(confirmCallback) confirmCallback(); closeConfirm(); });
+document.getElementById('confirmModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeConfirm(); });
+
+// ═══════════════════════════════════════════
+//  SEND BUTTON + TEXTAREA AUTO-RESIZE
+// ═══════════════════════════════════════════
+document.getElementById('sendBtn').addEventListener('click',sendMessage);
+document.getElementById('msgInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+document.getElementById('msgInput').addEventListener('input',function(){
+  this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,100)+'px';
+});
+
+// ═══════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showToast(msg){
+  const d=document.createElement('div');
+  d.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--success);color:#fff;padding:10px 22px;border-radius:40px;font-size:.85rem;font-weight:600;z-index:9999;';
+  d.textContent=msg; document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2500);
+}
+
+// ═══════════════════════════════════════════
+//  EMOJI PICKER
+// ═══════════════════════════════════════════
+const EMOJI_DATA = {
+  '😊 Faces': ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','😊','😇','🥰','😍','🤩','😘','😗','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','💩','🤡','👹','👺','👻','👽','👾','🤖'],
+  '👋 Hands': ['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🫀','🫁','🧠','🦷','🦴','👀','👁️','👅','👄'],
+  '❤️ Hearts': ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❤️‍🔥','❤️‍🩹','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☯️','🕉️','✡️','🔯','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚛️'],
+  '🎉 Fun': ['🎉','🎊','🎈','🎁','🎀','🎗️','🎟️','🎫','🏆','🥇','🥈','🥉','🏅','🎖️','🏵️','🎪','🤹','🎭','🎨','🖼️','🎬','🎤','🎧','🎼','🎵','🎶','🎷','🎸','🎹','🎺','🎻','🥁','🪘','🎮','🕹️','🎲','♟️','🎯','🎳','🏓','🏸','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌'],
+  '🍕 Food': ['🍕','🍔','🌮','🌯','🍟','🍿','🍩','🍪','🎂','🍰','🧁','🍫','🍬','🍭','🍮','🍡','🍧','🍨','🍦','🥧','🍣','🍱','🥟','🍜','🍝','🍛','🍲','🥘','🥗','🥙','🥚','🍳','🥞','🧇','🥓','🥩','🍗','🍖','🌭','🥪','🧆','🧀','🥗','🥑','🍆','🥦','🥬','🥒','🌶️','🫑','🥕','🧄','🧅','🥔','🍠'],
+  '🚀 Travel': ['🚀','✈️','🚂','🚢','🚗','🏎️','🚕','🚙','🚌','🏍️','🛵','🚲','🛴','🛺','🚁','🛸','⛵','🚤','🛥️','🚂','🚆','🚇','🚈','🚉','🚊','🚝','🚞','🚋','🚃','🚟','🚠','🚡','🛰️','🏠','🏡','🏢','🏣','🏤','🏥','🏦','🏨','🏩','🏪','🏫','🏬','🏭','🏯','🏰','🗼','🗽','⛪','🕌','🛕','🕍','⛩️','🕋','⛲','🌁','🌃','🌄','🌅','🌆','🌇','🌉','🌌'],
+  '🐶 Animals': ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🦗','🦟','🦂','🐢','🐍','🦎','🦕','🦖','🐙','🦑','🦐','🦞','🦀','🐡','🐟','🐠','🦈','🐬','🐳','🐋','🦭','🐊','🐆','🐅','🐃','🦓','🦍'],
+  '⚡ Symbols': ['⚡','🔥','💥','✨','🌟','⭐','🌈','☀️','🌤️','⛅','🌥️','☁️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌬️','💨','💧','💦','🌊','🌀','🌪️','🌫️','🌈','☔','⛱️','⚡','🔔','🔕','🎵','🎶','💬','💭','🗯️','💤','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🟤','🔶','🔷','🔸','🔹','🔺','🔻','💠','🔘','🔲','🔳','⬛','⬜','◼️','◻️','◾','◽','▪️','▫️'],
+};
+
+let emojiOpen = false;
+let currentEmojiCat = Object.keys(EMOJI_DATA)[0];
+
+function initEmojiPicker(){
+  const tabs = document.getElementById('emojiTabs');
+  const catKeys = Object.keys(EMOJI_DATA);
+  tabs.innerHTML = catKeys.map((cat,i)=>`<button class="ep-tab${i===0?' active':''}" title="${cat}" onclick="setEmojiCat('${cat}',this)">${cat.split(' ')[0]}</button>`).join('');
+  renderEmojiGrid();
+  document.getElementById('emojiSearch').addEventListener('input', renderEmojiGrid);
+}
+
+function setEmojiCat(cat, btn){
+  currentEmojiCat = cat;
+  document.querySelectorAll('.ep-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('emojiSearch').value='';
+  renderEmojiGrid();
+}
+
+function renderEmojiGrid(){
+  const q = document.getElementById('emojiSearch').value.trim().toLowerCase();
+  let emojis;
+  if(q){
+    emojis = Object.values(EMOJI_DATA).flat().filter(e=>e.includes(q)||q.length===1);
+    if(!emojis.length) emojis = Object.values(EMOJI_DATA).flat().slice(0,40);
+  } else {
+    emojis = EMOJI_DATA[currentEmojiCat]||[];
+  }
+  document.getElementById('emojiGrid').innerHTML = emojis.map(e=>`<button class="ep-emoji" onclick="insertEmoji('${e}')">${e}</button>`).join('');
+}
+
+function insertEmoji(e){
+  const inp = document.getElementById('msgInput');
+  const start = inp.selectionStart, end = inp.selectionEnd;
+  inp.value = inp.value.slice(0,start)+e+inp.value.slice(end);
+  inp.selectionStart = inp.selectionEnd = start+e.length;
+  inp.focus();
+  inp.style.height='auto'; inp.style.height=Math.min(inp.scrollHeight,100)+'px';
+}
+
+document.getElementById('emojiBtnToggle').addEventListener('click',(e)=>{
+  e.stopPropagation();
+  const ep = document.getElementById('emojiPicker');
+  const pp = document.getElementById('productPicker');
+  pp.classList.remove('open');
+  emojiOpen = !emojiOpen;
+  ep.classList.toggle('open', emojiOpen);
+});
+
+document.addEventListener('click',(e)=>{
+  if(!e.target.closest('#emojiPicker')&&!e.target.closest('#emojiBtnToggle')){
+    document.getElementById('emojiPicker').classList.remove('open'); emojiOpen=false;
+  }
+  if(!e.target.closest('#productPicker')&&!e.target.closest('#productBtnToggle')){
+    document.getElementById('productPicker').classList.remove('open');
+  }
+});
+
+// ═══════════════════════════════════════════
+//  PRODUCT PICKER
+// ═══════════════════════════════════════════
+const PRODUCT_ICONS = ['👟','👠','👡','👢','🥿','⛸️','🥾','🩴'];
+
+function getProducts(){
+  try{ return JSON.parse(localStorage.getItem('stride_products'))||getDefaultProducts(); }
+  catch{ return getDefaultProducts(); }
+}
+
+function getDefaultProducts(){
+  return [
+    {id:1,name:'Air Flux Runner',price:129.99,desc:'Breathable mesh, responsive cushioning.',img:'a1.jpg'},
+    {id:2,name:'Urban Retro 90s',price:99.99,desc:'Vintage style with modern comfort.',img:'a2.jpg'},
+    {id:3,name:'Stride Elite Pro',price:159.99,desc:'Performance-driven, carbon fiber plate.',img:'a3.jpg'},
+    {id:4,name:'Cloud Walker',price:89.99,desc:'Ultra-light everyday sneaker.',img:'a4.jpg'},
+    {id:5,name:'Trail Master GTX',price:144.99,desc:'Gore-tex, rugged outsole.',img:'a5.png'},
+    {id:6,name:'Monochrome Low',price:79.99,desc:'Minimalist sleek design.',img:'a6.png'},
+  ];
+}
+
+function renderProductPicker(){
+  const q = (document.getElementById('ppSearch').value||'').toLowerCase();
+  const products = getProducts().filter(p=>!q||p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
+  const list = document.getElementById('ppList');
+  if(!products.length){ list.innerHTML=`<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:.82rem;">No products found</div>`; return; }
+  list.innerHTML = products.map((p,i)=>{
+    const icon = PRODUCT_ICONS[i % PRODUCT_ICONS.length];
+    const imgHtml = `<div class="pp-item-img">${icon}</div>`;
+    return `<div class="pp-item" onclick="shareProduct(${p.id})">
+      ${imgHtml}
+      <div class="pp-item-info">
+        <div class="pp-item-name">${esc(p.name)}</div>
+        <div class="pp-item-desc">${esc(p.desc)}</div>
+      </div>
+      <div class="pp-item-price">$${Number(p.price).toFixed(2)}</div>
+    </div>`;
+  }).join('');
+}
+
+function openProductPicker(){
+  renderProductPicker();
+  document.getElementById('productPicker').classList.add('open');
+  document.getElementById('emojiPicker').classList.remove('open');
+  emojiOpen=false;
+}
+
+function closeProductPicker(){
+  document.getElementById('productPicker').classList.remove('open');
+}
+
+document.getElementById('productBtnToggle').addEventListener('click',(e)=>{
+  e.stopPropagation();
+  const pp = document.getElementById('productPicker');
+  const isOpen = pp.classList.contains('open');
+  if(isOpen){ closeProductPicker(); } else { openProductPicker(); }
+});
+
+function shareProduct(productId){
+  const products = getProducts();
+  const p = products.find(x=>x.id===productId);
+  if(!p) return;
+  closeProductPicker();
+  const icon = PRODUCT_ICONS[(productId-1) % PRODUCT_ICONS.length];
+  const msg = {
+    id:Date.now(), from:'user',
+    text:`${icon} ${p.name} — $${Number(p.price).toFixed(2)}
+${p.desc}`,
+    time:new Date().toISOString(), seen:false, adminRead:false,
+    productCard:{ id:p.id, name:p.name, price:p.price, desc:p.desc, icon }
+  };
+  const msgs=getMyMsgs();
+  msgs.push(msg);
+  saveMyMsgs(msgs);
+  renderChat();
+  scrollToBottom();
+}
+
+// Override renderChat to support product cards
+const _origRenderChat = renderChat;
+function renderChat(){
+  const msgs=getMyMsgs();
+  const win=document.getElementById('chatWindow');
+  const empty=document.getElementById('emptyChatMsg');
+  if(!msgs.length){ empty.style.display='flex'; win.innerHTML=''; win.appendChild(empty); return; }
+  empty.style.display='none';
+  let html=''; let lastDate='';
+  msgs.forEach(msg=>{
+    const d=new Date(msg.time);
+    const dateStr=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+    if(dateStr!==lastDate){ html+=`<div class="date-divider">${dateStr}</div>`; lastDate=dateStr; }
+    const timeStr=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+    const isMe=msg.from==='user';
+    const avatarHtml=isMe
+      ?(currentUser.avatar?`<div class="msg-avatar"><img src="${currentUser.avatar}"/></div>`:`<div class="msg-avatar">${currentUser.name[0]}</div>`)
+      :`<div class="msg-avatar" style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:var(--mono);font-size:0.7rem;font-weight:700;">KI</div>`;
+    const senderName=isMe?'You':'KI Support';
+    const seenHtml=isMe?`<span class="msg-status${msg.seen?' seen':''}"><i class="fas fa-${msg.seen?'check-double':'check'}"></i></span>`:'';
+    let bubbleContent='';
+    if(msg.productCard){
+      const pc=msg.productCard;
+      bubbleContent=`<div class="msg-product-card">
+        <div class="mpc-emoji">${pc.icon}</div>
+        <div class="mpc-info">
+          <div class="mpc-name">${esc(pc.name)}</div>
+          <div class="mpc-price">$${Number(pc.price).toFixed(2)}</div>
+          <div class="mpc-desc">${esc(pc.desc)}</div>
+        </div>
+      </div>`;
+    } else {
+      bubbleContent=esc(msg.text).replace(/\n/g,'<br>');
+    }
+    html+=`<div class="msg-row${isMe?' mine':''}">
+      ${avatarHtml}
+      <div class="msg-content">
+        <span class="msg-sender">${senderName}</span>
+        <div class="msg-bubble">${bubbleContent}</div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="msg-time">${timeStr}</span>${seenHtml}
+        </div>
+      </div>
+    </div>`;
+  });
+  win.innerHTML=html;
+  scrollToBottom();
+}
+
+// Init pickers after page load
+document.addEventListener('DOMContentLoaded',()=>{
+  initEmojiPicker();
+});
+// Also init now in case DOM is already loaded
+if(document.readyState!=='loading') initEmojiPicker();
+
+</script>
+</body>
+</html>
